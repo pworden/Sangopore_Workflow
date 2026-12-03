@@ -851,7 +851,13 @@ class Sangopore:
         def copy():
             self.ram_db_path = ramdisk_path  # <- use the path as-is
             print(f"[INFO] Copying BLAST DB to RAM disk: {self.ram_db_path}")
-            shutil.copytree(db_folder, self.ram_db_path, dirs_exist_ok=True)
+            # shutil.copytree(db_folder, self.ram_db_path, dirs_exist_ok=True) # Uncomment after 3-12-26
+            shutil.copytree(
+                db_folder,
+                self.ram_db_path,
+                dirs_exist_ok=True,
+                ignore=shutil.ignore_patterns("*.tar.gz", "*.md5", "OLD_*", "*.json")
+            )
             print("[INFO] BLAST DB copy complete")
 
         self.ramdisk_copy_thread = threading.Thread(target=copy)
@@ -1011,14 +1017,14 @@ class Sangopore:
             # OPTIONAL: Comment out this section to skip amplicon_sorter and start directly
             # from trimmed consensus sequences. See README.md for workflow details.
             
-            # for subgroup, files in self.subgroup_data.items():
-            #     self.copy_compressed_fastq_files(subgroup, files)
-            #     self.uncompress_fastq_files(subgroup, files)
-            #     self.amplicon_sorter_QC(subgroup, files)
-            #     self.amplicon_sorter_run(subgroup, files)
-            #     self.amplicon_sorter_copy_fastqs(subgroup)
-            #     self.collect_and_rename_consensus_sequences(subgroup)
-            #     self.collect_and_rename_single_consensus_sequences(subgroup)
+            for subgroup, files in self.subgroup_data.items():
+                self.copy_compressed_fastq_files(subgroup, files)
+                self.uncompress_fastq_files(subgroup, files)
+                self.amplicon_sorter_QC(subgroup, files)
+                self.amplicon_sorter_run(subgroup, files)
+                self.amplicon_sorter_copy_fastqs(subgroup)
+                self.collect_and_rename_consensus_sequences(subgroup)
+                self.collect_and_rename_single_consensus_sequences(subgroup)
 
             if self.use_ram_disk:   ### CHANGED: wait once after preprocessing
                 self.wait_for_ramdisk_copy()
